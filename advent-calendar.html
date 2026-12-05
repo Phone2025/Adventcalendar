@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Maths Advent Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EC;--ink:#1E2542;--card:#FFFFFF;--soft:#F1E8D6;--ok:#2E7D32;--no:#B3135A;
+--d1:#C0392B;--d2:#2E7D32;--glow:#FFE9A8;--accent:#C0392B;--hero:#FBE3DF;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141A2E;--ink:#F3EEDF;--card:#1F2745;--soft:#2A3358;--hero:#2A2440;--glow:#5A4B1E}}
+:root[data-theme="dark"]{--bg:#141A2E;--ink:#F3EEDF;--card:#1F2745;--soft:#2A3358;--hero:#2A2440;--glow:#5A4B1E}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-weight:600;line-height:1.4;min-height:100vh;padding:20px 16px 60px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+main{max-width:720px;margin:0 auto}
+h1{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:clamp(30px,7vw,46px);line-height:1.05;margin:4px 0 4px}
+.sub{margin:0 0 16px;font-size:18px}
+.bar{background:var(--hero);border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.track{flex:1;height:14px;border-radius:8px;background:var(--soft);overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);border-radius:8px;transition:width .5s}
+.count{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:22px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;perspective:900px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.door{position:relative;aspect-ratio:3/4;border:0;padding:0;background:transparent;cursor:pointer;font:inherit;color:inherit}
+.back{position:absolute;inset:0;border-radius:14px;background:var(--glow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px solid var(--ink);overflow:hidden}
+.back .em{font-size:clamp(40px,10vw,64px);line-height:1}
+.back .cap{font-size:12px;font-weight:800;text-align:center;padding:0 4px;color:var(--ink)}
+.leaf{position:absolute;inset:0;border-radius:14px;background:var(--d1);border:3px solid var(--ink);transform-origin:left center;transition:transform .9s cubic-bezier(.3,.7,.2,1);display:flex;align-items:center;justify-content:center;backface-visibility:hidden;color:#fff;font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:clamp(34px,9vw,52px);box-shadow:inset 0 0 0 6px rgba(255,255,255,.18)}
+.door:nth-child(even) .leaf{background:var(--d2)}
+.leaf::after{content:"";position:absolute;right:12%;top:50%;width:10px;height:10px;border-radius:50%;background:#FFE9A8;border:2px solid var(--ink)}
+.door.open .leaf{transform:rotateY(-115deg)}
+.door:not(.open):hover .leaf{transform:rotateY(-12deg)}
+.door:focus-visible,button.go:focus-visible,input:focus-visible,.foot button:focus-visible{outline:4px solid #F59E0B;outline-offset:3px}
+.overlay{position:fixed;inset:0;background:rgba(10,14,30,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.show{display:flex}
+.panel{background:var(--card);border-radius:24px;border:3px solid var(--ink);max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.panel h2{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:28px;margin:0 0 6px}
+.panel p.q{font-size:20px;margin:0 0 14px}
+.f{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.f label{flex:0 0 42%;font-size:16px;font-weight:800}
+.f input{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:800;padding:10px 12px;border-radius:12px;border:3px solid var(--ink);background:var(--bg);color:var(--ink)}
+.f input.good{border-color:var(--ok);background:rgba(46,125,50,.15)}
+.f input.bad{border-color:var(--no)}
+.row{display:flex;gap:10px;margin-top:12px}
+button.go{flex:1;font:inherit;font-weight:800;font-size:18px;padding:12px;border-radius:14px;border:3px solid var(--ink);background:var(--accent);color:#fff;cursor:pointer;min-height:48px}
+button.alt{background:var(--card);color:var(--ink)}
+.msg{min-height:26px;margin-top:8px;font-weight:800}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.win{background:var(--hero);border-radius:18px;padding:16px;text-align:center;margin-top:18px;display:none;font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:24px}
+.win.show{display:block}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;font-size:14px}
+.foot button{font:inherit;font-weight:800;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:44px}
+@media(prefers-reduced-motion:reduce){.leaf,.fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>The Maths Advent Calendar</h1>
+<p class="sub">Solve each mission to open the door.</p>
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><div class="count" id="count"></div></div>
+<div class="grid" id="grid"></div>
+<div class="win" id="win"></div>
+<div class="foot"><span>Use paper to work it out. Tap a door to start!</span><button id="reset">Start again</button></div>
+</main>
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="ph">
+<div class="panel">
+<h2 id="ph"></h2><p class="q" id="pq"></p><div id="pf"></div>
+<div class="msg" id="pm" aria-live="polite"></div>
+<div class="row"><button class="go alt" id="pc">Close</button><button class="go" id="pk">Check my answer</button></div>
+</div>
+</div>
+<div class="overlay" id="rov" role="dialog" aria-modal="true" aria-labelledby="rh">
+<div class="panel">
+<h2 id="rh">Start again?</h2><p class="q">This closes all the doors.</p>
+<div class="row"><button class="go alt" id="rno">Keep my doors open</button><button class="go" id="ryes">Yes, start again</button></div>
+</div>
+</div>
+<script>
+{
+/* [question, [[label, answer, wrong words…]], emoji, praise] */
+var D=[
+['A snowman has 3 buttons. How many buttons do 8 snowmen have?',[['Buttons','24']],'⛄','Frosty is ready!'],
+['There are 7 gift boxes. Each box has 4 bows. How many bows are there?',[['Bows','28']],'🎁','A present for you!'],
+['The tree has 345 red lights and 128 gold lights. How many lights altogether? Use the column method.',[['Lights','473']],'🎄','The tree is twinkling!'],
+['There were 482 sweets. 135 were eaten. How many are left?',[['Sweets left','347']],'🍬','So sweet!'],
+['A hat costs 35 SAR and a scarf costs 28 SAR. How much for both? What is the change from 100 SAR?',[['Cost for both','63'],['Change','37']],'🧣','Warm and cosy!'],
+['Snow starts at 3:15 and lasts 45 minutes. What time does it stop?',[['Stops at','4:00']],'❄️','Snow is falling!'],
+['There are 20 stars. 1/4 are gold. How many are gold? How many are 3/4?',[['1/4 of 20','5'],['3/4 of 20','15']],'⭐','A golden star!'],
+['Reindeer jump in 5s: 5, 10, 15, __, __. Write the next two numbers. What is the 10th number?',[['Next number','20'],['Then','25'],['10th number','50']],'🦌','The reindeer are coming!'],
+['An array has 4 rows of 8 ornaments. How many ornaments? What is 32 ÷ 4?',[['4 × 8 =','32'],['32 ÷ 4 =','8']],'🔔','Ding dong!'],
+['Favourite winter treat: hot chocolate 12, cookies 9, pie 7. How many children voted? How many more chose hot chocolate than pie?',[['Voted','28'],['How many more','5']],'☕','Hot chocolate time!'],
+['Is the corner of a gift box acute, right or obtuse? A star has 5 points. How many points on 6 stars?',[['Corner','right','acute','obtuse'],['Star points','30']],'🎀','What a lovely bow!'],
+['BOSS DOOR! The workshop makes 6 toys every hour. How many toys in 5 hours? If 10 are given away, how many are left?',[['Toys made','30'],['Left','20']],'🧸','The workshop is full of toys!']];
+var done=[],cur=-1,busy=false;
+var $=function(i){return document.getElementById(i)};
+try{var sv=JSON.parse(localStorage.getItem('adv')||'null');if(sv&&Array.isArray(sv.advent))done=sv.advent.filter(function(x){return typeof x==='number'&&x>=0&&x<D.length})}catch(e){}
+function save(){try{localStorage.setItem('adv',JSON.stringify({advent:done}))}catch(e){}}
+/* Marks one box. Only one number may be typed, so a list of guesses is not marked right. */
+function ok(u,f){var a=f[1];u=String(u).toLowerCase().trim();if(!u)return false;
+if(/[a-z]/.test(a)){if(u.indexOf(a)<0)return false;for(var k=2;k<f.length;k++)if(u.indexOf(f[k])>-1)return false;return true}
+if(a.indexOf(':')>-1){var want=a.split(':'),s=u.replace(/[^0-9:.]/g,'').replace('.',':'),t=s.match(/^(\d{1,2}):(\d{2})$/);
+if(!t){var o=s.match(/^(\d{1,2})$/);if(o&&want[1]==='00')t=[s,o[1],'00'];else return false}
+var h=+t[1]%12||12;return h===+want[0]&&t[2]===want[1]}
+var m=u.replace(/,/g,'').match(/\d+/g);return !!m&&m.length===1&&m[0]===a}
+function render(){var g=$('grid');g.innerHTML='';
+D.forEach(function(d,i){var isOpen=done.indexOf(i)>-1,b=document.createElement('button');b.className='door'+(isOpen?' open':'');
+b.setAttribute('aria-label','Door '+(i+1)+(isOpen?', open':', closed'));
+b.innerHTML='<div class="back"><span class="em">'+d[2]+'</span><span class="cap">'+d[3]+'</span></div><div class="leaf">'+(i+1)+'</div>';
+b.onclick=function(){openQ(i)};g.appendChild(b)});
+var n=done.length;$('fill').style.width=(n/D.length*100)+'%';$('count').textContent='⭐ '+n+' / '+D.length;
+var w=$('win');if(n===D.length){w.textContent='You opened every door! Amazing maths! Take a photo and add it to Toddle.';w.classList.add('show')}else w.classList.remove('show')}
+function openQ(i){cur=i;busy=false;var d=D[i],isOpen=done.indexOf(i)>-1;
+$('ph').textContent='Door '+(i+1);$('pq').textContent=d[0];$('pm').textContent='';$('pm').className='msg';
+var h='';d[1].forEach(function(f,k){h+='<div class="f"><label for="in'+k+'">'+f[0]+'</label><input id="in'+k+'" inputmode="'+(/[a-z:]/.test(f[1])?'text':'numeric')+'" autocomplete="off" value="'+(isOpen?f[1]:'')+'"></div>'});
+$('pf').innerHTML=h;
+if(isOpen){$('pm').textContent='You already solved this one! '+d[2];$('pm').className='msg ok'}
+$('ov').classList.add('show');var f=$('in0');if(f&&!isOpen)f.focus();else $('pc').focus()}
+function closeQ(){$('ov').classList.remove('show');var b=$('grid').children[cur];if(b)b.focus()}
+function check(){if(busy)return;var d=D[cur],all=true;
+d[1].forEach(function(f,k){var inp=$('in'+k),r=ok(inp.value,f);inp.className=r?'good':'bad';if(!r)all=false});
+var m=$('pm');
+if(all){busy=true;if(done.indexOf(cur)<0)done.push(cur);save();m.textContent='Correct! Opening the door… '+d[2];m.className='msg ok';
+setTimeout(function(){$('ov').classList.remove('show');render();var b=$('grid').children[cur];if(b)b.focus()},900)}
+else{m.textContent='Not quite yet. Draw it or use your times tables, then try again!';m.className='msg no'}}
+$('pk').onclick=check;$('pc').onclick=closeQ;
+$('ov').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();check()}if(e.key==='Escape')closeQ()});
+$('reset').onclick=function(){$('rov').classList.add('show');$('rno').focus()};
+function closeR(){$('rov').classList.remove('show');$('reset').focus()}
+$('rno').onclick=closeR;
+$('ryes').onclick=function(){done=[];save();render();closeR()};
+$('rov').addEventListener('keydown',function(e){if(e.key==='Escape')closeR()});
+render();
+}
+</script>
+</body>
+</html>
